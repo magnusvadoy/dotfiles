@@ -1,2 +1,2 @@
---theme-dark="gruvbox-dark"
---theme-light="gruvbox-light"
+--theme-dark="gruvbox-material-dark"
+--theme-light="gruvbox-material-light"
