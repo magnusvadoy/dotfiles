@@ -15,6 +15,7 @@ brew "coreutils"
 brew "gnu-sed"
 brew "watch"
 brew "terminal-notifier"
+brew "zsh-fast-syntax-highlighting"
 
 # Editor & terminal tools
 brew "neovim"
@@ -31,6 +32,8 @@ brew "zoxide"
 brew "direnv"
 brew "yazi"
 brew "git-delta"
+brew "difftastic"
+brew "mergiraf"
 brew "lazygit"
 brew "mpv"
 brew "imagemagick"
@@ -53,6 +56,7 @@ brew "grpcui"
 brew "protobuf"
 brew "kcat"
 brew "libpq"
+brew "harlequin"
 
 # Password managers (1Password is the SSH agent and commit signer)
 cask "1password"
@@ -64,6 +68,8 @@ brew "bitwarden-cli"
 brew "kubernetes-cli"
 brew "kubectx"
 brew "k9s"
+brew "stern"
+brew "kubecolor"
 
 # Terminal & dev apps
 cask "ghostty"
