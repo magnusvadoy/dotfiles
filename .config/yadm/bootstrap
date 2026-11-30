@@ -19,9 +19,6 @@ clone_if_missing() {
 }
 
 configure() {
-  # Submodules (ghostty shaders)
-  yadm submodule update --init --recursive
-
   # Language runtimes
   mise install
 
