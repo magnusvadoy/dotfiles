@@ -49,6 +49,9 @@ return {
       picker = {
         layout = {
           preset = "vertical",
+          layout = {
+            width = 0.8, -- preset default is 0.5
+          },
         },
         formatters = {
           file = {
