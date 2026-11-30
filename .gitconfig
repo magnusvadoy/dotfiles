@@ -6,96 +6,9 @@
 [includeIf "gitdir:~/code/work/"]
   path = ~/.gitconfig_work
 
-# Global ignore patterns and attributes are read from their default locations,
-# ~/.config/git/ignore and ~/.config/git/attributes.
 [core]
   editor = nvim
   pager = delta
-
-[interactive]
-  diffFilter = delta --color-only
-
-# Gruvbox Material Dark (medium). The syntax theme lives in ~/.config/bat/themes.
-# Diff backgrounds are the bg_diff_* (lines) and bg_visual_* (changed words)
-# colors from the Neovim theme.
-[delta]
-  # use n and N to move between diff sections
-  navigate = true
-  dark = true
-  syntax-theme = gruvbox-material-dark
-  minus-style = syntax "#402120"
-  minus-emph-style = syntax "#4c3432"
-  plus-style = syntax "#34381b"
-  plus-emph-style = syntax "#3b4439"
-
-[commit]
-  verbose = true # show the diff below the message in the commit editor
-
-[merge]
-  conflictstyle = zdiff3
-  tool = nvimdiff
-
-# Syntax-aware merges for the file types listed in ~/.config/git/attributes.
-# Review a resolution with `mergiraf review <merge id>`; the id is printed during the merge.
-[merge "mergiraf"]
-  name = mergiraf
-  driver = mergiraf merge --git %O %A %B -s %S -x %X -y %Y -p %P -l %L
-
-# `git difftool` shows syntax-aware diffs; delta stays the default pager.
-[difftool]
-  prompt = false
-
-[difftool "difftastic"]
-  cmd = difft "$LOCAL" "$REMOTE"
-
-[pager]
-  difftool = true
-
-[status]
-  # Show untracked files, directories and files in untracked directories
-  showUntrackedFiles = all
-
-[push]
-  # Create the upstream branch on the first push, without needing --set-upstream
-  autoSetupRemote = true
-  followTags = true # also push annotated tags that point at the pushed commits
-
-[pull]
-  # Rebase local commits onto the fetched branch instead of creating a merge commit
-  rebase = true
-
-[rebase]
-  # Stash and pop uncommitted changes on rebase
-  autoStash = true
-  updateRefs = true # move stacked branches along when rebasing
-  autoSquash = true # move fixup!/squash! commits into place in interactive rebases
-
-[fetch]
-  prune = true # Remove remote tracking branches that no longer exist on the remote
-  # Remove local tags that do not exist on the remote, including tags never pushed
-  pruneTags = true
-
-[alias]
-  amend = commit -v --amend
-  amend-no-edit = commit --amend --no-edit
-  squash = merge --squash
-  reset-last-commit = reset HEAD~1
-  hard-reset-last-commit = reset --hard HEAD~1
-
-[mergetool]
-  prompt = false
-
-[init]
-  defaultBranch = main
-
-[diff]
-  algorithm = histogram # anchor on unique lines; cleaner hunks than the default myers
-  colorMoved = default # color moved lines differently from added and removed lines
-  tool = difftastic
-
-[rerere]
-  enabled = true # remember how conflicts were resolved and reuse it
-  autoUpdate = true # stage files that rerere resolved; review the diff before continuing
 
 [help]
   autocorrect = prompt # offer to run the closest command when one is mistyped
@@ -108,3 +21,70 @@
 
 [tag]
   sort = version:refname
+
+[interactive]
+  diffFilter = delta --color-only
+
+[delta]
+  navigate = true # use n and N to move between diff sections
+  dark = true
+  syntax-theme = gruvbox-material-dark
+  minus-style = syntax "#402120"
+  minus-emph-style = syntax "#4c3432"
+  plus-style = syntax "#34381b"
+  plus-emph-style = syntax "#3b4439"
+
+[commit]
+  verbose = true # show the diff below the message in the commit editor
+
+[mergetool]
+  prompt = false
+
+[merge]
+  conflictstyle = zdiff3
+  tool = nvimdiff
+
+[merge "mergiraf"]
+  name = mergiraf
+  driver = mergiraf merge --git %O %A %B -s %S -x %X -y %Y -p %P -l %L
+
+[diff]
+  algorithm = histogram # anchor on unique lines; cleaner hunks than the default myers
+  colorMoved = default # color moved lines differently from added and removed lines
+  tool = difftastic
+
+[difftool]
+  prompt = false
+
+[difftool "difftastic"]
+  cmd = difft "$LOCAL" "$REMOTE"
+
+[pager]
+  difftool = true
+
+[status]
+  showUntrackedFiles = all # Show untracked files, directories and files in untracked directories
+
+[push]
+  autoSetupRemote = true # Create the upstream branch on the first push, without needing --set-upstream
+  followTags = true # also push annotated tags that point at the pushed commits
+
+[pull]
+  # Rebase local commits onto the fetched branch instead of creating a merge commit
+  rebase = true
+
+[rebase]
+  autoStash = true # Stash and pop uncommitted changes on rebase
+  updateRefs = true # move stacked branches along when rebasing
+  autoSquash = true # move fixup!/squash! commits into place in interactive rebases
+
+[fetch]
+  prune = true # Remove remote tracking branches that no longer exist on the remote
+  pruneTags = true # Remove local tags that do not exist on the remote, including tags never pushed
+
+[alias]
+  amend = commit -v --amend
+  amend-no-edit = commit --amend --no-edit
+  squash = merge --squash
+  reset-last-commit = reset HEAD~1
+  hard-reset-last-commit = reset --hard HEAD~1
