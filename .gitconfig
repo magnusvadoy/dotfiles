@@ -1,3 +1,9 @@
+# Global ignore patterns are read from the default location, ~/.config/git/ignore.
+
+# ---------------------------------------------------------------------------
+# Identity
+# ---------------------------------------------------------------------------
+
 [user]
   name = Magnus Furnes Vadøy
   email = magnus.f.vadoy@gmail.com
@@ -5,6 +11,10 @@
 # Work identity and commit signing for repositories under ~/code/work/
 [includeIf "gitdir:~/code/work/"]
   path = ~/.gitconfig_work
+
+# ---------------------------------------------------------------------------
+# General interface
+# ---------------------------------------------------------------------------
 
 [core]
   editor = nvim
@@ -16,14 +26,26 @@
 [column]
   ui = auto # show branch, tag and status lists in columns in a terminal
 
+[status]
+  showUntrackedFiles = all # list every untracked file, including files inside untracked directories
+
 [branch]
   sort = -committerdate # most recently used branches first
 
 [tag]
-  sort = version:refname
+  sort = version:refname # v1.10 sorts after v1.9
+
+# ---------------------------------------------------------------------------
+# Diffs
+# ---------------------------------------------------------------------------
+
+[diff]
+  algorithm = histogram # anchor on unique lines; cleaner hunks than the default myers
+  colorMoved = default # color moved lines differently from added and removed lines
+  tool = difftastic
 
 [interactive]
-  diffFilter = delta --color-only
+  diffFilter = delta --color-only # delta colors in `git add -p`
 
 [delta]
   navigate = true # use n and N to move between diff sections
@@ -34,25 +56,7 @@
   plus-style = syntax "#34381b"
   plus-emph-style = syntax "#3b4439"
 
-[commit]
-  verbose = true # show the diff below the message in the commit editor
-
-[mergetool]
-  prompt = false
-
-[merge]
-  conflictstyle = zdiff3
-  tool = nvimdiff
-
-[merge "mergiraf"]
-  name = mergiraf
-  driver = mergiraf merge --git %O %A %B -s %S -x %X -y %Y -p %P -l %L
-
-[diff]
-  algorithm = histogram # anchor on unique lines; cleaner hunks than the default myers
-  colorMoved = default # color moved lines differently from added and removed lines
-  tool = difftastic
-
+# `git difftool` shows syntax-aware diffs; delta stays the default pager.
 [difftool]
   prompt = false
 
@@ -62,25 +66,43 @@
 [pager]
   difftool = true
 
-[status]
-  showUntrackedFiles = all # Show untracked files, directories and files in untracked directories
+# ---------------------------------------------------------------------------
+# Commits, rebases and merges
+# ---------------------------------------------------------------------------
 
-[push]
-  autoSetupRemote = true # Create the upstream branch on the first push, without needing --set-upstream
-  followTags = true # also push annotated tags that point at the pushed commits
-
-[pull]
-  # Rebase local commits onto the fetched branch instead of creating a merge commit
-  rebase = true
+[commit]
+  verbose = true # show the diff below the message in the commit editor
 
 [rebase]
-  autoStash = true # Stash and pop uncommitted changes on rebase
+  autoStash = true # stash and pop uncommitted changes around a rebase
   updateRefs = true # move stacked branches along when rebasing
   autoSquash = true # move fixup!/squash! commits into place in interactive rebases
 
+[merge]
+  conflictstyle = zdiff3 # include the common ancestor in conflict markers
+  tool = nvimdiff
+
+[mergetool]
+  prompt = false
+
+# ---------------------------------------------------------------------------
+# Remotes
+# ---------------------------------------------------------------------------
+
 [fetch]
-  prune = true # Remove remote tracking branches that no longer exist on the remote
-  pruneTags = true # Remove local tags that do not exist on the remote, including tags never pushed
+  prune = true # remove remote-tracking branches that no longer exist on the remote
+  pruneTags = true # remove local tags that do not exist on the remote, including tags never pushed
+
+[pull]
+  rebase = true # rebase local commits onto the fetched branch instead of creating a merge commit
+
+[push]
+  autoSetupRemote = true # create the upstream branch on the first push, without --set-upstream
+  followTags = true # also push annotated tags that point at the pushed commits
+
+# ---------------------------------------------------------------------------
+# Aliases
+# ---------------------------------------------------------------------------
 
 [alias]
   amend = commit -v --amend
