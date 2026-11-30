@@ -1,9 +1,8 @@
 # Loaded by ~/.zshrc.
 
 # Environment ---------------------------------------------------------------
-export HOMEBREW_PREFIX=/opt/homebrew
-export HOMEBREW_CELLAR=/opt/homebrew/Cellar
-export HOMEBREW_REPOSITORY=/opt/homebrew
+# HOMEBREW_*, MANPATH, INFOPATH and the Homebrew bin dirs come from
+# `brew shellenv` in ~/.zprofile.
 export GOPATH="$HOME/go"
 export EDITOR=nvim
 
@@ -13,16 +12,12 @@ path=(
     "$HOME/.local/bin"
     "$HOME/.docker/bin"
     "$GOPATH/bin"
-    /opt/homebrew/bin
-    /opt/homebrew/sbin
     /opt/homebrew/opt/gnu-sed/libexec/gnubin
     /opt/homebrew/opt/libpq/bin
     /Applications/Ghostty.app/Contents/MacOS
     $path
 )
 export PATH
-(( ${+MANPATH} )) || export MANPATH=/opt/homebrew/share/man:
-(( ${+INFOPATH} )) || export INFOPATH=/opt/homebrew/share/info
 
 # The remaining setup is only needed for interactive shells.
 [[ -o interactive ]] || return
@@ -31,7 +26,8 @@ export PATH
 export HISTFILE="$HOME/.zsh_history"
 export HISTSIZE=50000
 export SAVEHIST=$HISTSIZE
-setopt HIST_IGNORE_ALL_DUPS SHARE_HISTORY HIST_REDUCE_BLANKS
+# HIST_IGNORE_SPACE: commands typed with a leading space are not saved.
+setopt HIST_IGNORE_ALL_DUPS SHARE_HISTORY HIST_REDUCE_BLANKS HIST_IGNORE_SPACE
 setopt EXTENDED_HISTORY
 setopt AUTO_CD INTERACTIVE_COMMENTS
 
@@ -42,6 +38,11 @@ fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
 autoload -Uz compinit
 compinit
 (( $+commands[kubectl] )) && source <(kubectl completion zsh)
+# Colored kubectl output; kubectl completions still apply.
+if (( $+commands[kubecolor] )); then
+    alias kubectl=kubecolor
+    compdef kubecolor=kubectl
+fi
 
 # Vi editing ----------------------------------------------------------------
 # Initialize vi mode before FZF and custom widgets register their bindings.
@@ -51,7 +52,7 @@ KEYTIMEOUT=1
 # FZF -----------------------------------------------------------------------
 export FZF_DEFAULT_COMMAND='fd --type file --follow --hidden --exclude ".git"'
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-export FZF_ALT_C_COMMAND='fd --type directory "" "$HOME"'
+export FZF_ALT_C_COMMAND='fd --type directory --max-depth 4 --exclude Library "" "$HOME"'
 export FZF_CTRL_R_OPTS=''
 export FZF_DEFAULT_OPTS='
 --cycle
@@ -83,10 +84,16 @@ alias lt='eza --tree ${=EZA_PARAMS}'
 alias vim=nvim
 alias vimdiff='nvim -d'
 alias cat='bat --paging=never'
-# Kafka over SASL/SSL; credentials come from ~/.secrets.zsh.
-alias kcat='kcat -X security.protocol=sasl_ssl -X sasl.mechanism=PLAIN -X sasl.username=$KAFKA_SASL_USERNAME -X sasl.password=$KAFKA_SASL_PASSWORD'
 
 alias ...='cd ../..'
+
+# k9s with the Gruvbox Material skin matching the macOS appearance.
+# Skins live in ~/Library/Application Support/k9s/skins.
+k9s() {
+    local variant=light
+    [[ $(defaults read -g AppleInterfaceStyle 2>/dev/null) == Dark ]] && variant=dark
+    K9S_SKIN="gruvbox-material-$variant-medium" command k9s "$@"
+}
 
 # Abbreviations and Git helpers ---------------------------------------------
 source "$HOME/.config/zsh/shortcuts.zsh"
@@ -109,38 +116,82 @@ fi
 source "$HOME/.config/zsh/interactive.zsh"
 
 # Prompt --------------------------------------------------------------------
-# The widgets update the initial I indicator to N or V when the mode changes.
+# Git status runs in a background process so slow repositories never block the
+# prompt. The last known status for the current directory stays visible until
+# the fresh one arrives. The widgets in interactive.zsh update the initial I
+# indicator to N or V when the vi mode changes.
 _zsh_git_prompt=''
-_zsh_git_prompt_update() {
+_zsh_git_prompt_dir=''
+_zsh_git_prompt_fd=''
+
+# Print the Git prompt segment for $PWD, or nothing outside a work tree.
+_zsh_git_prompt_compute() {
     local branch changes upstream counts behind=0 ahead=0 tracking='' state_color=green status_mark='✓'
-    _zsh_git_prompt=''
-    if [[ $(command git rev-parse --is-inside-work-tree 2>/dev/null) == true ]]; then
-        branch=$(command git symbolic-ref --quiet --short HEAD 2>/dev/null) ||
-            branch=$(command git rev-parse --short HEAD 2>/dev/null) || return
-        # Escape percent signs so branch names remain literal prompt text.
-        branch=${branch//\%/%%}
-        if changes=$(command git --no-optional-locks status --porcelain --untracked-files=normal 2>/dev/null); then
-            if [[ -n $changes ]]; then
-                state_color=yellow
-                status_mark='*'
-            fi
-            if upstream=$(command git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null); then
-                counts=$(command git rev-list --left-right --count "$upstream...HEAD" 2>/dev/null)
-                read -r behind ahead <<< "$counts"
-                if (( ahead > 0 )); then
-                    tracking+=" %F{green}↑${ahead}%f%F{$state_color}"
-                fi
-                if (( behind > 0 )); then
-                    tracking+=" %F{blue}↓${behind}%f%F{$state_color}"
-                fi
-            fi
-            _zsh_git_prompt="%F{$state_color}[$branch${tracking} $status_mark]%f"
+    [[ $(command git rev-parse --is-inside-work-tree 2>/dev/null) == true ]] || return
+    branch=$(command git symbolic-ref --quiet --short HEAD 2>/dev/null) ||
+        branch=$(command git rev-parse --short HEAD 2>/dev/null) || return
+    # Escape percent signs so branch names remain literal prompt text.
+    branch=${branch//\%/%%}
+    changes=$(command git --no-optional-locks status --porcelain --untracked-files=normal 2>/dev/null) || return
+    if [[ -n $changes ]]; then
+        state_color=yellow
+        status_mark='*'
+    fi
+    if upstream=$(command git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null); then
+        counts=$(command git rev-list --left-right --count "$upstream...HEAD" 2>/dev/null)
+        read -r behind ahead <<< "$counts"
+        if (( ahead > 0 )); then
+            tracking+=" %F{green}↑${ahead}%f%F{$state_color}"
         fi
+        if (( behind > 0 )); then
+            tracking+=" %F{blue}↓${behind}%f%F{$state_color}"
+        fi
+    fi
+    print -r -- "%F{$state_color}[$branch${tracking} $status_mark]%f"
+}
+
+# Stop listening to a pending background job and close its file descriptor.
+_zsh_git_prompt_stop() {
+    [[ -n $_zsh_git_prompt_fd ]] || return 0
+    zle -F $_zsh_git_prompt_fd 2>/dev/null
+    exec {_zsh_git_prompt_fd}<&-
+    _zsh_git_prompt_fd=''
+}
+
+# Widget called by zle when the background job writes its result or exits.
+_zsh_git_prompt_done() {
+    local fd=$1 result=''
+    if [[ $fd == $_zsh_git_prompt_fd ]]; then
+        read -r -u $fd result
+        _zsh_git_prompt_stop
+        _zsh_git_prompt=$result
+        _zsh_vi_mode_prompt
+    else
+        # Result from a superseded job: discard it.
+        zle -F $fd 2>/dev/null
+        exec {fd}<&-
+    fi
+}
+zle -N _zsh_git_prompt_done
+
+_zsh_git_prompt_precmd() {
+    _zsh_git_prompt_stop
+    if [[ $PWD != $_zsh_git_prompt_dir ]]; then
+        _zsh_git_prompt=''
+        _zsh_git_prompt_dir=$PWD
     fi
     PROMPT='%F{yellow}%1~%f ❯ '
     RPROMPT="${_zsh_git_prompt:+${_zsh_git_prompt} }%F{cyan}[I]%f"
+    exec {_zsh_git_prompt_fd}< <(_zsh_git_prompt_compute)
+    zle -F -w $_zsh_git_prompt_fd _zsh_git_prompt_done
 }
 autoload -Uz add-zsh-hook
-add-zsh-hook precmd _zsh_git_prompt_update
+add-zsh-hook precmd _zsh_git_prompt_precmd
 PROMPT='%F{yellow}%1~%f ❯ '
 RPROMPT='%F{cyan}[I]%f'
+
+# Syntax highlighting -------------------------------------------------------
+# Load last so it wraps every widget defined above.
+_fsh="$HOMEBREW_PREFIX/opt/zsh-fast-syntax-highlighting/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
+[[ -r $_fsh ]] && source "$_fsh"
+unset _fsh

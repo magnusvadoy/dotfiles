@@ -19,11 +19,14 @@ Up/Down search history by command prefix and place the cursor at the end of the 
 Vi insert mode: Space/Enter expand command abbreviations; Tab selects completions;
 Alt+Y moves forward one word. Escape enters vi command mode. The prompt starts with I, N, or V for insert, normal, or visual mode;
 `i` returns to insert mode, and `v` selects text in normal mode.
-Syntax highlighting is disabled.
+Syntax highlighting comes from zsh-fast-syntax-highlighting (Homebrew), loaded last.
+Commands typed with a leading space are not saved to history.
 
 The prompt shows `[branch ✓]` in green for a clean Git working tree, or
 `[branch *]` in yellow for staged, unstaged, or untracked changes. Detached HEAD
-shows the short commit ID. Git status refreshes before each prompt.
+shows the short commit ID. Git status is computed in a background process after
+each command, so the prompt never waits on Git; the last known status for the
+current directory stays visible until the fresh one arrives.
 
 Secrets load from ~/.secrets.zsh.
 Git branch cleanup protects current/default branches as well as main/master/develop.
