@@ -21,6 +21,12 @@ These are common instructions for all agents, in all scenarios.
 - Always use a linter for the language you're working with. Ask if unclear which linter to use for other languages.
 - Always use a formatter for the language you're working with. Ask if unclear which formatter to use for other languages.
 
+## Scope discipline
+
+- When fixing review findings or merge conflicts, change ONLY what the finding or conflict requires. Do not restore removed code, refactor neighbouring code, or add 'while I'm here' improvements.
+- If you think extra changes are warranted, list them as suggestions at the end and do not implement them.
+- Never run formatters (prettier, eslint --fix) with broad globs. Format only the files you touched.
+
 ## Secrets Hygiene
 
 - Never hardcode credentials, API keys, or tokens in source code
