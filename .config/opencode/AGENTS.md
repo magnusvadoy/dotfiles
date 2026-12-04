@@ -27,6 +27,14 @@ These are common instructions for all agents, in all scenarios.
 - If you think extra changes are warranted, list them as suggestions at the end and do not implement them.
 - Never run formatters (prettier, eslint --fix) with broad globs. Format only the files you touched.
 
+## Code comments
+
+- Default to no comment. Add one only when the code cannot say it: a non-obvious reason, a constraint from outside the code (like an external API quirk), or a trap a reader would fall into.
+- Never describe what the code does, restate a name or type, or justify a defensive check ("throws", "fails closed", "validate already rejects").
+- A comment must make sense on its own, without the PR or the conversation that produced it.
+- Explain a change in the commit message or PR, not in a comment.
+- Before finishing, reread every comment you added against these rules and delete the ones that fail.
+
 ## Secrets Hygiene
 
 - Never hardcode credentials, API keys, or tokens in source code
