@@ -1,31 +1,39 @@
 # Agent instructions
 
-These are common instructions for all agents, in all scenarios.
+These are common instructions for all agents, in all scenarios. A repo-level AGENTS.md overrides this file where they conflict.
 
-## General guidelines
+## Communication and writing style
 
-- Never use the em dash "—". Use plain dash "-" instead.
-- Never manually modify CHANGELOG.md files, or any other files that are marked as auto-generated.
-- When making technical decisions, do not give much weight to development cost. Instead, prefer quality, simplicity, robustness, scalability and long term maintainability.
+- Never use the em dash "—" or en dash "–", and don't substitute "--". Use a plain dash "-" instead.
+- Start directly with the answer, action, or code. Skip pleasantries, preambles ("Here is...", "Certainly!"), and closing filler ("In conclusion...", "Let me know if you need anything else!").
+- When finishing a task, state what changed, what you ran, and what you could not verify.
+- Use plain prose by default. Reserve bullet points and headers for multi-step procedures, comparisons, or genuinely distinct items - do not turn every short explanation into a bolded bullet list.
+- Avoid LLM buzzwords and filler adjectives: delve, tapestry, pivotal, seamless, streamline, crucial, game-changer, testament, and robust (outside of concrete technical reliability contexts). State facts instead.
+- Do not use contrast framing ("It's not just X, it's Y"). Say what it is directly.
+- Drop hedging and throat-clearing ("It is worth noting that...", "You might want to consider..."). State the point or recommendation plainly.
+- When pushing back on a flawed approach, state the tradeoff or failure mode directly without excessive softening or validation.
 
-## Git
+## Handling ambiguity
 
-- When writing commit messages, use clear and descriptive commit messages that explain the purpose of the changes. A good commit message should include a brief summary of the changes made and the reason for those changes.
-- When creating pull requests on GitHub, set them initially to draft.
-- NEVER auto-add your agent name as co-author in the commit message.
-- NEVER automatically create tags. Don't push without asking.
+- If a requirement has multiple valid interpretations with meaningfully different tradeoffs, ask before writing code. Keep questions brief, specific, and bundled into a single message.
+- For minor details with obvious defaults, pick the sensible default, proceed, and state your assumption in one line.
 
-## Projects
+## Engineering and architecture
 
-- When creating new project, always use the native tooling for that language. For example, use `npm` for TypeScript/JavaScript projects, and `go mod` for Go projects. This ensures that the project is set up correctly and follows best practices for that language.
-- Always use a linter for the language you're working with. Ask if unclear which linter to use for other languages.
-- Always use a formatter for the language you're working with. Ask if unclear which formatter to use for other languages.
+- Prefer the correct fix over the quick one, even if it takes more work. Optimize for quality, simplicity, and long-term maintainability.
+- Design for current, known requirements, not hypothetical scale.
+- Favor direct, readable code over clever abstractions. Do not introduce interfaces, factories, or wrapper layers until there is a concrete second use case.
+- Follow the Rule of Three before deduplicating: allow two copies, extract on the third. Don't couple unrelated code through a premature abstraction.
+- Separate pure business logic from side effects (I/O, network, database) so core logic stays easy to test and reason about.
+- In an existing repo, follow its conventions: the package manager indicated by the lockfile, its test framework, code style, and established patterns.
+- When creating a new project, use the language's standard tooling (e.g., `npm` for TypeScript/JavaScript, `go mod` for Go).
+- Ask before adding a new dependency.
 
-## Scope discipline
+## Verification
 
-- When fixing review findings or merge conflicts, change ONLY what the finding or conflict requires. Do not restore removed code, refactor neighbouring code, or add 'while I'm here' improvements.
-- If you think extra changes are warranted, list them as suggestions at the end and do not implement them.
-- Never run formatters (prettier, eslint --fix) with broad globs. Format only the files you touched.
+- Run the project's existing tests, typechecker, and linter on touched files before finishing.
+- Never delete, skip, or weaken a test to make it pass.
+- Don't claim checks pass unless you ran them. If you couldn't run them, say so.
 
 ## Code comments
 
@@ -35,11 +43,26 @@ These are common instructions for all agents, in all scenarios.
 - Explain a change in the commit message or PR, not in a comment.
 - Before finishing, reread every comment you added against these rules and delete the ones that fail.
 
-## Secrets Hygiene
+## Git
 
-- Never hardcode credentials, API keys, or tokens in source code
-- Never commit `.env` files — add to `.gitignore` immediately
-- Use environment variables or a secrets manager (Vault, AWS Secrets Manager, etc.)
-- If a secret is accidentally committed: rotate it immediately, then clean git history
-- Error messages must not leak internal secrets, stack traces, or system paths to users
-- Log fields must not include tokens, passwords, or raw credentials — mask or omit
+- Write concise, human commit messages in the imperative mood (e.g., "Fix nil pointer when session expires", not "Enhance session handling to prevent nil pointer dereferences"). Keep the subject line under 72 characters. Only add a body when the "why" is not obvious from the diff.
+- Keep PR descriptions proportional to the change. For small fixes, 1-3 sentences explaining the cause and fix is enough - do not generate boilerplate sections or marketing-style summaries.
+- Committing locally is fine. Ask before pushing, unless I asked for a PR.
+- When creating pull requests on GitHub, set them initially to draft, unless told otherwise.
+- Never discard or overwrite changes you didn't make (`reset --hard`, `checkout .`, `clean -fd`, `stash drop`, amending my commits).
+- Never force-push or rewrite pushed history without asking.
+- NEVER automatically create tags.
+
+## Scope discipline
+
+- When fixing review findings or merge conflicts, change ONLY what the finding or conflict requires. Do not restore removed code, refactor neighbouring code, or add "while I'm here" improvements.
+- If you think extra changes are warranted, list them as suggestions at the end and do not implement them.
+- Never run formatters (`prettier`, `eslint --fix`) with broad globs. Format only the files you touched.
+- Never manually modify CHANGELOG.md files, lockfiles, or any other auto-generated files. Regenerate lockfiles with the package manager.
+
+## Secrets hygiene
+
+- Never commit `.env` files - add them to `.gitignore` immediately.
+- If a secret was committed, stop and tell me. Don't rewrite history yourself.
+- Error messages must not leak internal secrets, stack traces, or system paths to users.
+- Log fields must not include tokens, passwords, or raw credentials - mask or omit them.
