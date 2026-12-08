@@ -5,6 +5,8 @@
 -- Don't show document symbols (breadcrumbs) in the statusline
 vim.g.trouble_lualine = false
 
+vim.opt.spelllang = { "en", "nb" }
+
 if vim.g.neovide then
   vim.o.guifont = "JetBrains Mono:h16"
 end
