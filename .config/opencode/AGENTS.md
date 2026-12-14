@@ -29,6 +29,7 @@ These are common instructions for all agents, in all scenarios. A repo-level AGE
 - Ask before adding a new dependency.
 - Check third-party APIs against the source in the module cache or the official docs. Don't guess at signatures.
 - For bugs, reproduce the problem or find the root cause before editing. Don't patch symptoms.
+- Always write code and documentation in English.
 
 ## Verification
 
@@ -54,7 +55,7 @@ These are common instructions for all agents, in all scenarios. A repo-level AGE
 - When creating pull requests on GitHub, set them initially to draft, unless told otherwise.
 - Never discard or overwrite changes you didn't make (`reset --hard`, `checkout .`, `clean -fd`, `stash drop`, amending my commits).
 - Never force-push or rewrite pushed history without asking.
-- NEVER automatically create tags.
+- Don't create git tags unless I ask.
 
 ## Scope discipline
 
